@@ -1,4 +1,4 @@
-# This workflow will install Python dependencies, run tests and lint with a variety of Python versions
+# This workflow will install Python dependencies, run tests and lint with the latest Python 3 version
 # For more information see: https://help.github.com/actions/language-and-framework-guides/using-python-with-github-actions
 
 name: Test and lint package
@@ -9,6 +9,9 @@ on:
   pull_request:
     branches: [ main ]
 
+permissions:
+  contents: read
+
 jobs:
   build:
 
@@ -16,19 +19,18 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: [3.7, 3.8, 3.9]
+        python-version: ['3.x']
 
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@0717577d45739eb3c851188b29f50ed6c0b2194e # v2
     - name: Set up Python ${{ matrix.python-version }}
-      uses: actions/setup-python@v2
+      uses: actions/setup-python@e9aba2c848f5ebd159c070c61ea2c4e2b122355e # v2
       with:
         python-version: ${{ matrix.python-version }}
     - name: Install dependencies
       run: |
         python -m pip install --upgrade pip
-        python -m pip install flake8 pytest
-        python -m pip install .[extra]
+        python -m pip install ".[test]"
     - name: Lint with flake8
       run: |
         # stop the build if there are Python syntax errors or undefined names
@@ -38,3 +40,21 @@ jobs:
     - name: Test with pytest
       run: |
         pytest
+
+  reference:
+    name: RDP reference
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@0717577d45739eb3c851188b29f50ed6c0b2194e # v2
+    - name: Set up Python
+      uses: actions/setup-python@e9aba2c848f5ebd159c070c61ea2c4e2b122355e # v2
+      with:
+        # The pinned reference needs NumPy 1.x wheels, available through Python 3.12.
+        python-version: '3.12'
+    - name: Install reference dependencies
+      run: |
+        python -m pip install --upgrade pip
+        python -m pip install ".[test,reference]"
+    - name: Compare against the RDP reference
+      run: |
+        python -m pytest tests/test_privacy_random_variables/test_poisson_subsampled_gaussian.py::TestPoissonSubsampledGaussianMechanism::test_rdp --require-reference
