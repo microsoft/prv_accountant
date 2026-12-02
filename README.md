@@ -172,11 +172,13 @@ constrains IPython below 8.13 to avoid incorrect Python compatibility metadata.
 Notebook matrix jobs run independently so a failure does not cancel the remaining
 Python versions.
 
-A separate Python 3.10 CI job installs `.[test,reference]` and runs the RDP
+A separate Python 3.12 CI job installs `.[test,reference]` and runs the RDP
 comparison with `--require-reference`. It uses the pinned standalone Google
 `dp-accounting` package instead of the removed TensorFlow Privacy
 `rdp_accountant` module. Version 0.4.3 preserves the legacy numerical comparison;
-newer releases use different fractional-order bounds. Without the reference
+newer releases use different fractional-order bounds. This job stays on Python
+3.12 so the reference's NumPy 1.x dependency can use prebuilt wheels rather than
+requiring a native build toolchain and OpenBLAS. Without the reference
 extra, the comparison is skipped; with `--require-reference`, a missing
 dependency is an error.
 
